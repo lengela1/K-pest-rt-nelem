@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Képes Történelem – 5. osztály</title>
+<style>
+ body {
+   font-family: 'Georgia', serif;
+   background: url('https://i.imgur.com/YcIn5lM.jpeg'); /* tégla mintás háttér */
+   background-size: cover;
+   margin: 0;
+   padding: 0;
+   color: #2d261c;
+ }
+ header {
+   background: url('https://i.imgur.com/XS2ky2z.jpeg'); /* pergamen textura */
+   padding: 30px;
+   text-align: center;
+   font-size: 2.4rem;
+   font-weight: bold;
+   border-bottom: 6px solid #5a3e28;
+   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+ }
+ .container {
+   max-width: 900px;
+   margin: auto;
+   padding: 20px;
+   background: rgba(255,248,230,0.92);
+   border-radius: 14px;
+   margin-top: 25px;
+   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+ }
+ .story-card, .btn {
+   background: #fff3d6;
+   padding: 16px;
+   margin: 12px 0;
+   border-radius: 10px;
+   border: 1px solid #b79a72;
+   cursor: pointer;
+   transition: 0.3s;
+   font-size: 1.2rem;
+ }
+ .story-card:hover, .btn:hover { background: #f1e1ba; }
+ .hidden { display: none; }
+ .question {
+   background: #fffaf0;
+   border: 1px solid #dcc7a2;
+   border-radius: 10px;
+   padding: 15px;
+   margin-bottom: 20px;
+ }
+ .option {
+   margin: 8px 0;
+   padding: 8px;
+   border-radius: 6px;
+   background: #f4e6c4;
+   cursor: pointer;
+   border: 1px solid #c7b184;
+ }
+ .option:hover { background: #ebd8b1; }
+ .correct { color: green; font-weight: bold; }
+ .wrong { color: red; font-weight: bold; }
+</style>
+</head>
+<body>
+<header>Képes Történelem – 5. osztály</header>
+<audio id="bgMusic" src="https://cdn.pixabay.com/download/audio/2022/03/09/audio_2cb34ac229.mp3?filename=vivaldi-four-seasons-spring-2173.mp3" autoplay loop></audio>
+<div class="container">
+
+<div id="home">
+  <h2>Történetek</h2>
+  <div id="storyList"></div>
+</div>
+
+<div id="storyPage" class="hidden">
+  <h2 id="storyTitle"></h2>
+  <p id="storyText"></p>
+  <button class="btn" onclick="startQuiz()">Elolvastam → Jöhet a kvíz!</button>
+</div>
+
+<div id="quizPage" class="hidden">
+  <h2>Kérdések</h2>
+  <div id="quizContainer"></div>
+</div>
+
+</div>
+<script>
+let stories = [
+  {
+    title: "Az emberiség hajnala – az őskor",
+    text: "Az emberiség kialakulásáról sokféle elmélet létezik... Gyűjtögetés, vadászat, halászat, vándorlás, sámánok szerepe...",
+    questions: [
+      {q:"Mivel foglalkoztak az őskori emberek?", o:["űrhajózással","vadászattal-halászattal","robotikával"], a:1},
+      {q:"Miben hittek az emberek az őskorban?", o:["szellemekben","internetes mémekben","autókban"], a:0},
+      {q:"Melyik tudomány foglalkozik az ember eredetével?", o:["asztrológia","régészet","fodrászat"], a:1},
+      {q:"Mikor ér véget az őskor?", o:["az írás megjelenésével","az első mobiltelefonnal","a honfoglalással"], a:0},
+      {q:"Hogyan éltek az őskori közösségek?", o:["egyedül","közösségben","online"], a:1}
+    ]
+  },
+
+  {
+    title: "Az ókor első jelentős államai",
+    text: "A nagy folyóvölgyekben alakultak ki az első államok: Egyiptom, Mezopotámia, India, Kína...",
+    questions: [
+      {q:"Melyik folyó mellett jött létre Egyiptom?", o:["Nílus","Duna","Amazonas"], a:0},
+      {q:"Kik éltek Mezopotámiában?", o:["sumérek","maják","vikingek"], a:0},
+      {q:"Hol alakult ki a kasztrendszer?", o:["Egyiptomban","Indiában","Kínában"], a:1},
+      {q:"Kihez hasonlították magukat a kínaiak?", o:["a sárkányhoz","a csillagos éghez","a fáraókhoz"], a:1},
+      {q:"Mivel foglalkoztak a föníciaiak?", o:["halászattal","kereskedelemmel","kalandozásokkal"], a:1}
+    ]
+  },
+
+  {
+    title: "Az ókori görögök",
+    text: "A görög poliszok, Spárta, Athén, perzsa háborúk, trójai mondakör, olimpiai játékok...",
+    questions: [
+      {q:"Mi a polisz?", o:["városállam","királyi palota","piac"], a:0},
+      {q:"Hol harcolt a 300 spártai?", o:["Marathónnál","Thermopülainál","Szalamisznál"], a:1},
+      {q:"Ki vezette Athént a fénykorban?", o:["Periklész","Hektor","Ragnar"], a:0},
+      {q:"Hol rendeztek olimpiai játékokat?", o:["Delphoi","Spárta","Olympia"], a:2},
+      {q:"Ki hódította meg Indiát is?", o:["Nagy Sándor","Caesar","Hammurapi"], a:0}
+    ]
+  },
+
+  {
+    title: "Az ókori Róma",
+    text: "A királyság, köztársaság, császárság kora. Romulus és Remus, Caesar, Augustus, pun háborúk...",
+    questions: [
+      {q:"Ki alapította a mondák szerint Rómát?", o:["Romulus és Remus","Héraklész","Zeusz"], a:0},
+      {q:"Kivel vívták a pun háborúkat?", o:["germánokkal","egyiptomiakkal","Karthágóval"], a:2},
+      {q:"Ki volt az első császár?", o:["Augustus","Caesar","Traianus"], a:0},
+      {q:"Mit tettek provinciává?", o:["a meghódított területeket","a szenátust","a Colosseumot"], a:0},
+      {q:"Kinek a lázadását vezette Spartacus?", o:["rabszolgák","kereskedők","papok"], a:0}
+    ]
+  },
+
+  {
+    title: "A középkor – a feudalizmus világa",
+    text: "Feudalizmus, hűbéri lánc, jobbágyok, várak, egyház, kolostorok, városok kialakulása...",
+    questions: [
+      {q:"Mi a robot?", o:["ingyenmunka","adó","ünnep"], a:0},
+      {q:"Hol éltek a szerzetesek?", o:["palotákban","kolostorokban","várakban"], a:1},
+      {q:"Ki állt a hűbéri lánc csúcsán?", o:["a király","a jobbágy","a lovag"], a:0},
+      {q:"Hol laktak főként a polgárok?", o:["falvakban","erdőkben","városokban"], a:2},
+      {q:"Mi volt a céhek szerepe?", o:["szórakoztatás","kézművesség szabályozása","harc"], a:1}
+    ]
+  },
+
+  {
+    title: "A magyarság eredete és az Árpád-ház királyai",
+    text: "Honfoglalás, Géza, István király, Szent László, Aranybulla, tatárjárás, Árpád-ház kihalása...",
+    questions: [
+      {q:"Ki vezette a honfoglalást?", o:["Árpád","Géza","István"], a:0},
+      {q:"Mikor koronázták Istvánt?", o:["895","1000","1241"], a:1},
+      {q:"Mit adott ki II. András?", o:["Aranybullát","Bibliát","Fegyvertörvényt"], a:0},
+      {q:"Melyik esemény történt 1241-ben?", o:["honfoglalás","tatárjárás","Aranybulla"], a:1},
+      {q:"Ki alatt halt ki az Árpád-ház?", o:["III. Béla","IV. Béla","III. András"], a:2}
+    ]
+  }
+];
+
+function loadStories(){
+  const list=document.getElementById('storyList');
+  list.innerHTML='';
+  stories.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='story-card';
+    div.innerText=s.title;
+    div.onclick=()=>openStory(i);
+    list.appendChild(div);
+  });
+}
+
+let currentIndex=null;
+function openStory(i){
+  currentIndex=i;
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('storyPage').classList.remove('hidden');
+  document.getElementById('storyTitle').innerText=stories[i].title;
+  document.getElementById('storyText').innerText=stories[i].text;
+}
+
+function startQuiz(){
+  document.getElementById('storyPage').classList.add('hidden');
+  document.getElementById('quizPage').classList.remove('hidden');
+  loadQuiz();
+}
+
+function loadQuiz(){
+  const cont=document.getElementById('quizContainer');
+  cont.innerHTML='';
+  stories[currentIndex].questions.forEach((qObj,qi)=>{
+    const qDiv=document.createElement('div');
+    qDiv.className='question';
+    qDiv.innerHTML=`<strong>${qi+1}. ${qObj.q}</strong>`;
+
+    qObj.o.forEach((opt,oi)=>{
+      const optDiv=document.createElement('div');
+      optDiv.className='option';
+      optDiv.innerText=opt;
+      optDiv.onclick=()=>checkAnswer(qi,oi,qDiv);
+      qDiv.appendChild(optDiv);
+    });
+
+    cont.appendChild(qDiv);
+  });
+}
+
+function checkAnswer(qi,oi,elem){
+  const correct=stories[currentIndex].questions[qi].a;
+  const fb=document.createElement('div');
+
+  if(oi===correct){
+    fb.className='correct';
+    fb.innerHTML="Helyes! 🏛️ A történelem mestere vagy!";
+    elem.appendChild(fb);
+    setTimeout(()=>{
+      document.getElementById('quizPage').classList.add('hidden');
+      document.getElementById('home').classList.remove('hidden');
+    },1500);
+  } else {
+    fb.className='wrong';
+    fb.innerHTML="Nem egészen! Próbáld újra, bölcs történész! 📜";
+    elem.appendChild(fb);
+  }
+}
+
+loadStories();
+</script>
+</body>
+</html>
